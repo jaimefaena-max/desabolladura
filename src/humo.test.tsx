@@ -44,8 +44,8 @@ describe('cada pantalla se dibuja completa', async () => {
   const ordenes = instantanea().ordenes;
 
   const pantallas: [string, () => ReactElement, 'admin' | 'trabajador' | undefined, RegExp][] = [
-    ['portada', () => <Landing />, undefined, /Tu taller, en piloto automático/],
-    ['entrar', () => <Login />, undefined, /Demo Administrador.*Demo Trabajador.*Demo Cliente/],
+    ['portada', () => <Landing />, undefined, /Recorre el taller por dentro.*Administrador.*Trabajador.*Cliente/],
+    ['entrar', () => <Login />, undefined, /Entrar a la demo.*Administrador.*Trabajador.*Cliente/],
     ['tablero', () => <Tablero />, 'admin', /Tablero del taller/],
     ['órdenes', () => <Ordenes />, 'admin', /Órdenes.*Orden 1041/],
     ['repuestos', () => <Repuestos />, 'admin', /Repuestos/],

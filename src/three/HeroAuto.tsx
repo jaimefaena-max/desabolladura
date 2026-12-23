@@ -1,11 +1,10 @@
 import { useEffect, useRef } from 'react';
-import type { EstadoPieza, PiezaId } from '../lib/types';
 import { montarAuto } from './portada';
 import type { Fase } from './portadaMotor';
 
 /**
- * Autos de la portada: el mismo auto por piezas de la app (carModel.ts), dibujado en un hilo aparte
- * (ver portadaMotor.ts). Se giran con el dedo o el mouse.
+ * Auto de la portada: el mismo auto por piezas de la app (carModel.ts), dibujado en un hilo aparte
+ * (ver portadaMotor.ts). Se gira con el dedo o el mouse.
  */
 export type { Fase };
 
@@ -37,20 +36,4 @@ export default function HeroAuto({ acento, onListo, onFase, onError, onGirar, qu
     return () => auto.fin();
   }, [acento, quieto]);
   return <div ref={host} className="hero-auto-lienzo" role="img" aria-label="SUV blanco; se puede girar. El capot se marca por reparar, pasa a trabajo y queda reparado" />;
-}
-
-/** Sedán de «El cliente ve su auto»: sus piezas siguen el avance de la barra. */
-export function AutoAvance({ acento, estados, etiqueta, onError }: { acento: string; estados: Partial<Record<PiezaId, EstadoPieza>>; etiqueta: string; onError: () => void }) {
-  const host = useRef<HTMLDivElement>(null), auto = useRef<ReturnType<typeof montarAuto>>(null);
-  const actual = useRef(estados), error = useRef(onError);
-  actual.current = estados; error.current = onError;
-  useEffect(() => {
-    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const a = montarAuto(host.current!, { carroceria: 'sedan', color: '#a9aeb4', acento, angulo: 232, principal: false, quieto }, x => { if (x.t === 'fallo') error.current(); });
-    a.estados(actual.current);
-    auto.current = a;
-    return () => { a.fin(); auto.current = null; };
-  }, [acento]);
-  useEffect(() => { auto.current?.estados(estados); }, [estados]);
-  return <div ref={host} className="viewer" role="img" aria-label={etiqueta} />;
 }

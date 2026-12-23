@@ -20,29 +20,27 @@
         Los enlaces funcionan antes de que cargue la app. Solo se muestra si se entra por la portada.
       -->
       <div class="estatico">
-        <p class="demo-franja">Demostración: no ingreses datos reales. Los datos se guardan en este navegador.</p>
+        <p class="demo-franja">Datos ficticios. No ingreses datos reales: se guardan en este navegador.</p>
         <div class="landing">
           <header class="nav">
             <a class="marca" href="#/" aria-label="Taller Demo, inicio"><span class="logo-vacio">TU LOGO<br />AQUÍ</span><span class="marca-txt"><b>Taller Demo</b><small>Desabolladura Premium</small></span></a>
-            <nav>
-              <a class="nav-link solo-escritorio" href="#funciones">Funciones</a>
+            <nav aria-label="Accesos">
               <a class="nav-link" href="#/cliente">Seguimiento</a>
               <span class="interruptor-tema" aria-hidden="true"><span></span><span></span></span>
-              <a class="btn primario" href="#/entrar">Entrar</a>
             </nav>
           </header>
-          <main>
-            <section class="hero">
-              <div class="hero-texto">
-                <h1>Tu taller, en piloto automático.</h1>
-                <p>Recibe, cotiza y repara cada vehículo en una sola app. Tu cliente sigue el avance en 3D.</p>
-                <div class="hero-cta">
-                  <a class="btn primario grande" href="#/entrar">Probar la demo <span aria-hidden="true">→</span></a>
-                  <a class="btn secundario grande" href="#/cliente/demo">Ver un seguimiento</a>
-                </div>
-              </div>
-              <div class="hero-3d hero-auto"><img class="hero-poster" src="/portada/auto-portada.webp" alt="SUV blanco visto desde el frente" width="960" height="848" fetchpriority="high" /></div>
-            </section>
+          <main class="hero">
+            <div class="hero-texto">
+              <h1>Recorre el taller por dentro</h1>
+              <p>Elige cómo entrar. Sin usuario ni clave.</p>
+              <nav class="perfiles" aria-label="Perfiles de la demo">
+                <a class="perfil" href="#/entrar/admin"><span class="avatar claro" aria-hidden="true"></span><span><b>Administrador</b><small>Tablero, órdenes, precios y cobros</small></span></a>
+                <a class="perfil" href="#/entrar/maestro"><span class="avatar claro" aria-hidden="true"></span><span><b>Trabajador</b><small>Ingresa autos y marca el avance</small></span></a>
+                <a class="perfil" href="#/cliente/demo"><span class="avatar claro" aria-hidden="true"></span><span><b>Cliente</b><small>Sigue su auto en 3D y aprueba</small></span></a>
+              </nav>
+              <a class="hero-mas" href="https://solucionesconia.cl/desabolladura/">¿Aún no conoces la app? Mira qué hace →</a>
+            </div>
+            <div class="hero-3d hero-auto"><img class="hero-poster" src="/portada/auto-portada.webp" alt="SUV blanco visto desde el frente" width="960" height="848" fetchpriority="high" /></div>
           </main>
         </div>
       </div>
