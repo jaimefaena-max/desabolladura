@@ -1,12 +1,13 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, ArrowsHorizontal, Bell, Camera, ChatCircleDots, CurrencyCircleDollar, Kanban, Package, Scales, ShieldCheck, Storefront, UsersThree, WhatsappLogo } from '../components/iconos';
-import { Auto3D, Barra, CuandoSeVea, FotoAuto, InterruptorTema, ir, Leyenda, Marca } from '../components/ui';
+import { Barra, CuandoSeVea, FotoAuto, InterruptorTema, ir, Leyenda, Marca } from '../components/ui';
 import { useEmpresa } from '../lib/store';
 import { portadaLista } from '../lib/prioridad';
 import type { EstadoPieza, PiezaId } from '../lib/types';
 import type { Fase } from '../three/HeroAuto';
 
 const HeroAuto = lazy(() => import('../three/HeroAuto'));
+const AutoAvance = lazy(() => import('../three/HeroAuto').then(m => ({ default: m.AutoAvance })));
 
 const TEXTO_FASE: Record<Fase, string> = { reparado: 'Reparado y barnizado', pendiente: 'Capot: por reparar', proceso: 'Capot: en trabajo' };
 
@@ -129,6 +130,8 @@ function FotoBento({ fija, ancho, alto, alt, ...auto }: { fija: string; ancho: n
 }
 
 export default function Landing() {
+  const empresa = useEmpresa();
+  const [fallo, setFallo] = useState(false);
   const [pct, setPct] = useState(58);
   const etapa = useMemo(() => ETAPAS.find(e => pct <= e.hasta)!, [pct]);
 
@@ -164,7 +167,9 @@ export default function Landing() {
 
       <section className="demo">
         <CuandoSeVea className="demo-3d revelar" anticipar={1500}>
-          <Auto3D carroceria="sedan" color="#a9aeb4" estados={etapa.e} angulo={232} etiqueta="Sedán visto desde atrás, con su maletera y parachoque según el avance" />
+          {fallo
+            ? <div className="viewer viewer-fallo"><p>Este equipo no puede mostrar el modelo 3D.</p></div>
+            : <Suspense fallback={<div className="viewer esqueleto" />}><AutoAvance acento={empresa.acento} estados={etapa.e} etiqueta="Sedán visto desde atrás, con su maletera y parachoque según el avance" onError={() => setFallo(true)} /></Suspense>}
         </CuandoSeVea>
         <div className="demo-panel revelar">
           <h2>El cliente ve su auto, no un estado en texto</h2>
