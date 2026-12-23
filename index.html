@@ -8,7 +8,7 @@
     <title>Desabolladura Premium</title>
     <!-- Modo día/noche y «estamos en la portada» antes del primer dibujo. En línea: sin ida y vuelta de red (la CSP lo autoriza por su hash). -->
     <script>(function(){var d=document.documentElement;try{var t=localStorage.getItem('dp.tema');if(t!=='claro'&&t!=='oscuro')t=matchMedia('(prefers-color-scheme: light)').matches?'claro':'oscuro';d.setAttribute('data-tema',t)}catch(e){}var h=location.hash;if(!h||h==='#'||h==='#/')d.classList.add('en-portada')})();</script>
-    <link rel="preload" as="image" href="/portada/auto-portada.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="/portada/suv-1600.webp" imagesrcset="/portada/suv-900.webp 900w, /portada/suv-1600.webp 1600w" imagesizes="(max-width: 960px) 100vw, 60vw" fetchpriority="high" />
   </head>
   <body>
     <!-- Va aquí y no en <head>: así no retrasa la descarga del código y los estilos. -->
@@ -40,7 +40,7 @@
               </nav>
               <a class="hero-mas" href="https://solucionesconia.cl/desabolladura/">¿Aún no conoces la app? Mira qué hace →</a>
             </div>
-            <div class="hero-3d hero-auto"><img class="hero-poster" src="/portada/auto-portada.webp" alt="SUV blanco visto desde el frente" width="960" height="848" fetchpriority="high" /></div>
+            <div class="hero-3d hero-auto"><div class="auto-foto"><img src="/portada/suv-1600.webp" srcset="/portada/suv-900.webp 900w, /portada/suv-1600.webp 1600w" sizes="(max-width: 960px) 100vw, 60vw" alt="SUV blanco de estudio" width="1600" height="747" fetchpriority="high" /></div><p class="hero-fase" aria-hidden="true"><i></i>Reparado y barnizado</p><small class="hero-ia">Imagen referencial creada con IA</small></div>
           </main>
         </div>
       </div>
