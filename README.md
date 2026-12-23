@@ -59,6 +59,8 @@ Un push a `main` compila y publica en GitHub Pages.
 
 Cloudflare Pages sirve la misma app en la raíz del dominio. La compilación usa `DEMO_BASE=/` (por defecto la base es `/desabolladura/`, la de GitHub Pages).
 
+`public/404.html` no se puede borrar: sin él, Cloudflare Pages responde a un archivo que falta con la portada y un 200, y el navegador puede guardarla en lugar de los estilos.
+
 **Despliegue automático:** `.github/workflows/deploy-taller.yml` corre en cada push a `main`: pruebas, build con `DEMO_BASE=/` y `wrangler pages deploy` al proyecto `desabolladura`. Se puede lanzar a mano desde la pestaña Actions (`workflow_dispatch`).
 
 **Secretos necesarios** (Settings → Secrets and variables → Actions):
