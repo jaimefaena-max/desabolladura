@@ -57,7 +57,7 @@ Las tres con subtítulos quemados en pantalla, porque la mayoría se ve sin soni
 | Tiempo | Escena | En pantalla | Locución (voz chilena, cálida) | Fuente |
 |---|---|---|---|---|
 | 0:00-0:04 | **Gancho** | Maestro con las manos llenas de masilla; su celular vibra sin parar: «¿Cómo va mi auto?» ×3 | «¿Tu teléfono suena todo el día con la misma pregunta?» | Higgsfield H1 |
-| 0:04-0:08 | **Promesa** | Portada del demo: el auto 3D amarillo gira y el capot pasa a naranja | «Con Desabolladura Premium, tu taller anda en piloto automático.» | Grabación G1 |
+| 0:04-0:08 | **Promesa** | Portada del demo: el SUV blanco en 3D gira y el capot pasa a naranja | «Con Desabolladura Premium, tu taller anda en piloto automático.» | Grabación G1 |
 | 0:08-0:16 | **Trabajador** | Celular: «Ingresar vehículo», foto al padrón, toca la puerta en el 3D, la pieza se pinta naranja | «El maestro ingresa el auto, toca la pieza dañada y listo.» | G2 + H2 (manos con celular) |
 | 0:16-0:24 | **Avance + WhatsApp** | Hoja «Terminar trabajo»: nota rápida, «6 h», foto, mensaje de WhatsApp «avanzó de 38 % a 50 %» | «Termina un trabajo y el cliente recibe el avance por WhatsApp, con un toque.» | G3 |
 | 0:24-0:31 | **Cliente** | Portal: auto 3D girando, «Últimos avances» con nota y fotos, «¡Gracias! Aprobaste el presupuesto» | «Tu cliente ve su auto en 3D, aprueba el presupuesto y deja de llamar.» | G4 + H3 (cliente sonriendo con su celular) |
@@ -99,7 +99,7 @@ En los planos con celulares, **la pantalla nunca debe leerse**: lo que se lee en
 
 | Toma | Ruta / pasos | Qué debe verse |
 |---|---|---|
-| G1 | Portada `/` (escritorio y móvil) | Título y Mustang amarillo girando; esperar a que el capot pase a «por reparar» y vuelva a «reparado» |
+| G1 | Portada `/` (escritorio y móvil) | Título y SUV blanco girando; esperar a que el capot pase a «por reparar» y vuelva a «reparado» |
 | G2 | Entrar → **Demo Trabajador** → «Ingresar vehículo» (móvil) | Paso de padrón, datos del auto y toque sobre una puerta en el 3D que se pinta naranja |
 | G3 | Trabajador → orden **Ford F-150** → un trabajo en «Listo» (móvil) | Hoja «Terminar trabajo»: nota rápida, horas, foto y vista previa del WhatsApp; tocar «Terminar y avisar al cliente» |
 | G4 | Entrar → **Demo Cliente** (móvil); luego Admin → Kia Rio → «Ver como cliente y aprobar» → Aprobar | Auto 3D, «Últimos avances», presupuesto y «¡Gracias! Aprobaste el presupuesto» |

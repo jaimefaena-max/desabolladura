@@ -25,7 +25,7 @@ function EnVivo({ fase }: { fase: Fase }) {
   return (
     <>
       <div className="vivo vivo-orden" aria-hidden="true">
-        <p className="vivo-tit"><b>Orden 1045</b><span>Auto clásico 1969</span></p>
+        <p className="vivo-tit"><b>Orden 1045</b><span>SUV blanco 2020</span></p>
         <Barra valor={v.pct} />
         <p className="vivo-pie"><b>{v.pct} %</b> · {v.etapa}</p>
       </div>
@@ -51,7 +51,7 @@ function AvisarLista({ cuando }: { cuando: boolean }) {
   return null;
 }
 
-/** Conexión lenta o ahorro de datos: se queda con la foto, sin bajar el modelo 3D. */
+/** Conexión lenta o ahorro de datos: se queda con la foto, sin bajar el 3D. */
 function conexionLenta() {
   const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   // Solo 2G o ahorro de datos: en 3G la foto cubre la espera y el 3D aparece al terminar de bajar.
@@ -59,10 +59,10 @@ function conexionLenta() {
 }
 
 /**
- * Auto de la portada. La foto aparece al instante; el 3D (≈0,6 MB) se carga después y la reemplaza
+ * Auto de la portada. La foto aparece al instante; el 3D se arma después y la reemplaza
  * con un fundido. Con conexión lenta o sin WebGL queda la foto; con «reducir movimiento», el 3D quieto.
  */
-function HeroMustang() {
+function HeroPortada() {
   const empresa = useEmpresa();
   const [listo, setListo] = useState(false);
   const [fallo, setFallo] = useState(false);
@@ -70,7 +70,7 @@ function HeroMustang() {
   const [girado, setGirado] = useState(false);
   const lento = useMemo(conexionLenta, []);
   const quieto = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, []);
-  // El modelo pesa: se empieza a bajar cuando la página ya cargó y el navegador está libre,
+  // El motor 3D pesa: se empieza a bajar cuando la página ya cargó y el navegador está libre,
   // para no competir con el texto, la foto y los botones del primer vistazo.
   const [arrancar, setArrancar] = useState(false);
   useEffect(() => {
@@ -83,8 +83,8 @@ function HeroMustang() {
   }, []);
   return (
     <div className="hero-3d hero-auto">
-      <img className={`hero-poster ${listo ? 'oculto' : ''}`} src={`${import.meta.env.BASE_URL}portada/mustang-poster.webp`}
-        alt="Auto clásico amarillo con franjas negras" width={960} height={848} fetchPriority="high" decoding="async" />
+      <img className={`hero-poster ${listo ? 'oculto' : ''}`} src={`${import.meta.env.BASE_URL}portada/auto-portada.webp`}
+        alt="SUV blanco visto desde el frente" width={960} height={848} fetchPriority="high" decoding="async" />
       {arrancar && !lento && !fallo && (
         <Suspense fallback={null}>
           <HeroAuto acento={empresa.acento} quieto={quieto} onListo={() => setListo(true)} onFase={setFase} onError={() => setFallo(true)} onGirar={() => setGirado(true)} />
@@ -154,7 +154,7 @@ export default function Landing() {
             <button className="btn secundario grande" onClick={() => ir('/cliente/demo')}>Ver un seguimiento</button>
           </div>
         </div>
-        <HeroMustang />
+        <HeroPortada />
       </section>
       <section className="confianza" aria-label="Lo principal">
         {CONFIANZA.map(({ Icono, t, d }) => (

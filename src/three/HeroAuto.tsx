@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { densidadPara, liberarPiso, makeEnv, makeFloor, opcionesRender } from './studio';
-import { PRIMER } from './escena';
+import { buildCar, paintFor } from './carModel';
+import { coloresTrabajo } from './escena';
 
 /**
  * Auto de la portada: un modelo de estudio que gira y cuenta la historia del producto en bucle.
@@ -13,10 +13,8 @@ import { PRIMER } from './escena';
  *
  * Se gira con el dedo o el mouse; solo, gira despacio.
  *
- * Modelo: «Boss 302 1969» de NoodleGames (CGTrader, Royalty Free License), convertido con
- * scripts/obj-a-glb-portada.ts: sin logos ni insignias, con sus franjas, aligerado de 47 MB a ≈2,9 MB.
- * Después, comprimido con gltfpack (`-cc -km`: meshopt, conserva los materiales con nombre) a ≈0,86 MB
- * (≈630 kB transferidos). La geometría no se simplificó.
+ * Es el mismo auto por piezas de la app (carModel.ts): no se descarga ningún modelo.
+ * La foto fija es public/portada/auto-portada.webp; si cambian color, ángulo o encuadre, hay que rehacerla.
  */
 
 export type Fase = 'reparado' | 'pendiente' | 'proceso';
@@ -39,14 +37,27 @@ interface Props {
   angulo?: number;
 }
 
-const GLSL = /* glsl */ `
-uniform vec3 uZMin; uniform vec3 uZMax; uniform vec3 uZCol; uniform float uZMix;
-varying vec3 vPosAuto;
-float enZona(vec3 p) {
-  vec3 d = min(p - uZMin, uZMax - p);
-  return smoothstep(0.0, 0.05, min(min(d.x, d.y), d.z));
+/** El SUV blanco de la orden 1045 de la demo, que muestra la tarjeta «en vivo». */
+const COLOR = '#e9eaec';
+type Pintura = Pick<THREE.MeshPhysicalMaterial, 'color' | 'emissive' | 'metalness' | 'roughness' | 'clearcoat'>;
+
+/** Une las mallas del mismo material: el auto gira sin parar y así son muchas menos llamadas de dibujo. */
+function unir(auto: THREE.Group) {
+  auto.updateMatrixWorld(true);
+  const porMaterial = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  auto.traverse(o => {
+    if (!(o instanceof THREE.Mesh)) return;
+    const g = (o.geometry as THREE.BufferGeometry).clone().applyMatrix4(o.matrixWorld);
+    for (const a of Object.keys(g.attributes)) if (a !== 'position' && a !== 'normal') g.deleteAttribute(a);
+    const mat = o.material as THREE.Material;
+    porMaterial.set(mat, [...(porMaterial.get(mat) ?? []), g]);
+  });
+  return [...porMaterial].map(([mat, gs]) => {
+    const m = new THREE.Mesh(mergeGeometries(gs), mat);
+    gs.forEach(g => g.dispose());
+    return m;
+  });
 }
-`;
 
 export default function HeroAuto({ acento, onListo, onFase, onError, onGirar, quieto = false, angulo = 38 }: Props) {
   const host = useRef<HTMLDivElement>(null);
@@ -57,8 +68,9 @@ export default function HeroAuto({ acento, onListo, onFase, onError, onGirar, qu
     const el = host.current!;
     let vivo = true;
     let renderer: THREE.WebGLRenderer;
+    // Con suavizado siempre: sin él, las juntas entre piezas se ven punteadas en el celular.
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: opcionesRender().antialias, alpha: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
     } catch { cb.current.onError(); return; }
     renderer.setPixelRatio(opcionesRender().dpr);
     // iOS y Android sueltan el contexto 3D con poca memoria: se vuelve a la foto en vez de quedar en negro.
@@ -68,7 +80,7 @@ export default function HeroAuto({ acento, onListo, onFase, onError, onGirar, qu
     renderer.toneMappingExposure = 1.1;
     el.appendChild(renderer.domElement);
     renderer.domElement.setAttribute('role', 'img');
-    renderer.domElement.setAttribute('aria-label', 'Auto clásico amarillo con franjas negras; se puede girar. El capot se marca por reparar, pasa a trabajo y queda reparado');
+    renderer.domElement.setAttribute('aria-label', 'SUV blanco; se puede girar. El capot se marca por reparar, pasa a trabajo y queda reparado');
 
     const scene = new THREE.Scene();
     const env = makeEnv(renderer);
@@ -85,7 +97,6 @@ export default function HeroAuto({ acento, onListo, onFase, onError, onGirar, qu
     const grupo = new THREE.Group();
     scene.add(grupo);
 
-    const zona = { uZMin: { value: new THREE.Vector3() }, uZMax: { value: new THREE.Vector3() }, uZCol: { value: new THREE.Color(acento) }, uZMix: { value: 0 } };
     let raf = 0, visible = true, t0 = performance.now(), primera = true, largo = 4.7, alto = 1.3;
     const geos: THREE.BufferGeometry[] = [], mats: THREE.Material[] = [];
 
@@ -111,55 +122,25 @@ export default function HeroAuto({ acento, onListo, onFase, onError, onGirar, qu
       controles.update();
     };
 
-    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`${import.meta.env.BASE_URL}portada/mustang.glb`).then(gltf => {
-      if (!vivo) return;
-      const auto = gltf.scene;
-      // El modelo ya viene con el largo en X y el frente (focos) hacia +X, como el resto de la app.
-      grupo.add(auto);
-      grupo.updateMatrixWorld(true);
-      let caja = new THREE.Box3().setFromObject(auto);
-      const k = 4.75 / (caja.max.x - caja.min.x);
-      auto.scale.multiplyScalar(k);
-      grupo.updateMatrixWorld(true);
-      caja = new THREE.Box3().setFromObject(auto);
-      const c = caja.getCenter(new THREE.Vector3());
-      auto.position.sub(new THREE.Vector3(c.x, caja.min.y, c.z));
-      grupo.updateMatrixWorld(true);
-      caja = new THREE.Box3().setFromObject(auto);
-      largo = caja.max.x - caja.min.x; alto = caja.max.y;
-      const W = (caja.max.z - caja.min.z) / 2;
-      // Zona del capot: primer tercio del largo, sobre la línea de los focos, sin los costados.
-      zona.uZMin.value.set(caja.max.x - largo * .33, alto * .5, -W * .82);
-      zona.uZMax.value.set(caja.max.x - largo * .03, alto * 1.2, W * .82);
+    const base = paintFor(COLOR), c = coloresTrabajo(acento), negro = new THREE.Color(0);
+    const META: Record<Fase, Pintura> = {
+      reparado: { ...base, emissive: negro },
+      pendiente: { color: c.dano, emissive: c.dano.clone().multiplyScalar(.28), metalness: .05, roughness: .5, clearcoat: .3 },
+      proceso: { color: c.proceso, emissive: negro, metalness: 0, roughness: .8, clearcoat: 0 },
+    };
+    let capot: THREE.MeshPhysicalMaterial;
+    const respiro = () => new Promise<void>(ok => { setTimeout(ok); });
 
-      auto.traverse(o => {
-        if (!(o instanceof THREE.Mesh)) return;
-        geos.push(o.geometry);
-        const m = o.material as THREE.MeshStandardMaterial;
-        if (m.name !== 'pintura' && m.name !== 'pintura2') { mats.push(m); return; }
-        // Pintura amarilla con las franjas negras del modelo (textura: blanco = pintura, negro = franja)
-        // y barniz; el capot se tiñe según la fase.
-        const p = new THREE.MeshPhysicalMaterial({ color: '#e3a41c', map: m.map, metalness: .2, roughness: .38, clearcoat: .8, clearcoatRoughness: .14 });
-        p.onBeforeCompile = sh => {
-          Object.assign(sh.uniforms, zona);
-          sh.vertexShader = sh.vertexShader
-            .replace('#include <common>', '#include <common>\nvarying vec3 vPosAuto;')
-            .replace('#include <project_vertex>', '#include <project_vertex>\nvPosAuto = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-          sh.fragmentShader = sh.fragmentShader
-            .replace('#include <common>', `#include <common>\n${GLSL}`)
-            .replace('#include <map_fragment>', '#include <map_fragment>\nfloat zM = enZona(vPosAuto) * uZMix;\ndiffuseColor.rgb = mix(diffuseColor.rgb, uZCol, zM);')
-            .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.55, zM);')
-            .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, 0.05, zM);')
-            .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uZCol * zM * 0.22;')
-            // Una pieza en reparación no tiene barniz: el color del taller se ve parejo.
-            .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat *= 1.0 - 0.9 * zM;');
-        };
-        p.customProgramCacheKey = () => 'portada-pintura';
-        o.material = p;
-        m.dispose();
-        if (p.map) mats.push({ dispose: () => p.map!.dispose() } as THREE.Material);
-        mats.push(p);
-      });
+    (async () => {
+      await respiro();
+      if (!vivo) return;
+      const auto = buildCar('suv', COLOR);
+      mats.push({ dispose: () => auto.dispose() } as THREE.Material);
+      largo = auto.largo; alto = auto.alto;
+      capot = auto.piezas.get('capot')!.mat;
+      await respiro();   // construir y unir en dos tareas: la página responde entre medio
+      if (!vivo) { auto.dispose(); return; }
+      for (const m of unir(auto.group)) { geos.push(m.geometry); grupo.add(m); }
       const piso = makeFloor(largo);
       // Sombra un poco más angosta: con el auto grande, el piso completo se salía del lienzo y se cortaba.
       piso.scale.set(.82, .9, 1);
@@ -173,10 +154,9 @@ export default function HeroAuto({ acento, onListo, onFase, onError, onGirar, qu
         t0 = performance.now();
         pedir();
       });
-    }).catch(() => { if (vivo) cb.current.onError(); });
+    })().catch(() => { if (vivo) cb.current.onError(); });
 
     // Guion: el color del capot sigue a la fase con una transición suave.
-    const acentoCol = new THREE.Color(acento), procesoCol = acentoCol.clone().lerp(new THREE.Color(PRIMER), .72);
     const total = GUION.reduce((a, g) => a + g.s, 0);
     let faseActual: Fase | null = null;
     const fase = (s: number) => {
@@ -209,11 +189,10 @@ export default function HeroAuto({ acento, onListo, onFase, onError, onGirar, qu
       const f = fase(s);
       if (f !== faseActual) { faseActual = f; cb.current.onFase(f); sucio = true; }
       // Sin movimiento, el color cambia de una vez; con movimiento, se funde.
-      const k = quieto ? 1 : .08, mixMeta = f === 'reparado' ? 0 : .9;
-      const colMeta = f === 'proceso' ? procesoCol : acentoCol, col = zona.uZCol.value;
-      const fundiendo = Math.abs(mixMeta - zona.uZMix.value) > .002 || Math.abs(colMeta.r - col.r) + Math.abs(colMeta.g - col.g) + Math.abs(colMeta.b - col.b) > .003;
-      zona.uZMix.value += (mixMeta - zona.uZMix.value) * k;
-      col.lerp(colMeta, k);
+      const k = quieto ? 1 : .08, m = META[f];
+      const fundiendo = Math.abs(m.color.r - capot.color.r) + Math.abs(m.color.g - capot.color.g) + Math.abs(m.color.b - capot.color.b) + Math.abs(m.roughness - capot.roughness) > .004;
+      capot.color.lerp(m.color, k); capot.emissive.lerp(m.emissive, k);
+      for (const p of ['metalness', 'roughness', 'clearcoat'] as const) capot[p] += (m[p] - capot[p]) * k;
       // Solo se dibuja si algo cambió: auto quieto y color estable = GPU en reposo.
       if (sucio || movido || fundiendo) { renderer.render(scene, cam); sucio = false; }
       if (primera) { primera = false; cb.current.onListo(); }

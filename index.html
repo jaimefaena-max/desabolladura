@@ -8,7 +8,7 @@
     <title>Desabolladura Premium</title>
     <!-- Modo día/noche y «estamos en la portada» antes del primer dibujo. En línea: sin ida y vuelta de red (la CSP lo autoriza por su hash). -->
     <script>(function(){var d=document.documentElement;try{var t=localStorage.getItem('dp.tema');if(t!=='claro'&&t!=='oscuro')t=matchMedia('(prefers-color-scheme: light)').matches?'claro':'oscuro';d.setAttribute('data-tema',t)}catch(e){}var h=location.hash;if(!h||h==='#'||h==='#/')d.classList.add('en-portada')})();</script>
-    <link rel="preload" as="image" href="/portada/mustang-poster.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="/portada/auto-portada.webp" fetchpriority="high" />
   </head>
   <body>
     <!-- Va aquí y no en <head>: así no retrasa la descarga del código y los estilos. -->
@@ -41,7 +41,7 @@
                   <a class="btn secundario grande" href="#/cliente/demo">Ver un seguimiento</a>
                 </div>
               </div>
-              <div class="hero-3d hero-auto"><img class="hero-poster" src="/portada/mustang-poster.webp" alt="Auto clásico amarillo con franjas negras" width="960" height="848" fetchpriority="high" /></div>
+              <div class="hero-3d hero-auto"><img class="hero-poster" src="/portada/auto-portada.webp" alt="SUV blanco visto desde el frente" width="960" height="848" fetchpriority="high" /></div>
             </section>
           </main>
         </div>
