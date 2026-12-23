@@ -10,8 +10,8 @@ Todos los datos son ficticios: los RUT tienen dígito verificador inválido y la
 
 | Perfil | Entrada |
 |---|---|
-| Administrador | Botón «Demo Administrador» en `#/entrar` |
-| Trabajador | Botón «Demo Trabajador» en `#/entrar` |
+| Administrador | «Administrador» en la portada, o `#/entrar/admin` |
+| Trabajador | «Trabajador» en la portada, o `#/entrar/maestro` |
 | Cliente | Patente `DEMA-22`, código `COR7X2` |
 
 ## Qué hace

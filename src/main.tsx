@@ -4,7 +4,7 @@ import '@fontsource-variable/outfit';
 import './styles.css';
 import { AvisoSinGuardar, Barrera } from './components/Errores';
 import { ir } from './components/ui';
-import { aplicarMarca, sesion, useEmpresa } from './lib/store';
+import { aplicarMarca, entrarDemo, sesion, useEmpresa } from './lib/store';
 import Landing from './pages/Landing';
 import { despuesDeLaPortada } from './lib/prioridad';
 
@@ -67,8 +67,14 @@ function Guardia({ rol, children }: { rol: 'maestro' | 'admin'; children: React.
   return ok ? <>{children}</> : null;
 }
 
+/** #/entrar/admin y #/entrar/maestro: abre la sesión de ejemplo. Reemplaza la dirección para que «atrás» vuelva a la portada. */
+function EntradaDirecta({ rol }: { rol: 'maestro' | 'admin' }) {
+  useEffect(() => { entrarDemo(rol); location.replace(`#/${rol}`); }, [rol]);
+  return <Cargando />;
+}
+
 function Franja() {
-  return <p className="demo-franja">Demostración con datos ficticios: no ingreses datos reales. Los datos se guardan en este navegador.</p>;
+  return <p className="demo-franja">Datos ficticios. No ingreses datos reales: se guardan en este navegador.</p>;
 }
 
 function Rutas() {
@@ -78,7 +84,7 @@ function Rutas() {
   useEffect(() => { scrollTo(0, 0); }, [ruta]);
   const p = ruta.split('/').filter(Boolean);
 
-  if (p[0] === 'entrar') return <Login />;
+  if (p[0] === 'entrar') return p[1] === 'admin' || p[1] === 'maestro' ? <EntradaDirecta rol={p[1]} /> : <Login />;
   if (p[0] === 'cliente') return p[1] ? <ClientePortal key={p[1]} codigo={p[1]} instantanea={p[2]} /> : <ClienteAcceso />;
   if (p[0] === 'maestro') {
     return (
